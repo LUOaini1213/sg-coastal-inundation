@@ -1,8 +1,8 @@
 ---
 title: "Coastal flood exposure of Singapore under extreme sea levels and AR6 sea-level rise"
 subtitle: "A screening study with open data — technical report"
-author: "Wenjie Luo (independent personal project; not affiliated with NUS, TMSI or PUB)"
-date: "November 2026"
+author: "Wenjie Luo (independent personal project; not affiliated with PUB or any other agency, university or institute)"
+date: "November 2026, revised December 2026"
 ---
 
 # Summary
@@ -20,8 +20,13 @@ map**. Coastal defences, drainage, waves and rainfall are not represented.
   11.4–18.3 km²) across those cases; 53% of the 2100 SSP5-8.5 area is on
   offshore islands. Exposure is small: 1,558 buildings within ~60 m of
   flooding and a building-weighted proxy of 3,460 residents.
-* The dominant uncertainty is vertical: a ±0.3 m change in the geoid-to-MSL offset moves the
-  2100 SSP5-8.5 area between 10.6 and 18.1 km²; ignoring the offset gives
+* Part of that area cannot be storm flooding of normal dry land: 3.1 km² lies below the median daily
+  high tide (1.01 m), which points to DEM error, unfinished reclamation, intertidal ground or land
+  behind defences.
+  No result was compared with an observed flood.
+* Three vertical uncertainties are of similar size for the 2100 SSP5-8.5 area: the AR6 likely range above, the
+  95 % interval of the 100-year level (11.7–17.3 km²) and an assumed ±0.3 m change in the geoid-to-MSL
+  offset (10.6–18.1 km²). Ignoring the offset gives
   5.6 km². Hydraulic connectivity also matters: the naive bathtub gives 36.3 km².
 * A 2-D local-inertial model of one mainland sub-domain, verified against an analytical
   solution (RMSE 8.0 cm), floods 98% of the bathtub area under a realistic 72-hour
@@ -76,10 +81,11 @@ value of 4.6 cm for 2020. The AR6 low-confidence high-end storyline is not inclu
 lies above the geoid by the mean dynamic topography. Heights are converted with
 z_MSL = z_EGM2008 − 1.15 m (DTU22MDT). With the offset, 20% of the land is below 5 m above MSL,
 against 13% without it; the official figure is about 30 %, and a surface model should
-under-count low ground, so the offset is directionally supported but not validated.
+under-count low ground, so the offset is directionally supported but not validated. DTU22MDT is defined against the XGM2019e
+geoid; its difference from EGM2008 around Singapore is not corrected.
 
 **Connected inundation.** Water cells in GLO-30 are flattened to 0 m. Zero cells linked to the
-raster edge and outside the land polygons are open sea; zero cells inside the land polygons and
+raster edge and outside the land polygons are open sea; cells at or below 0 m inside the land polygons and
 exactly flat patches of ≥ 300 cells are regulated inland water (barrage reservoirs), which
 neither flood nor convey water. A priority flood gives each land cell the minimum still-water
 level at which it connects to the sea; a scenario floods all cells whose fill level is below
@@ -116,19 +122,26 @@ stations with an exit within ~60 m of flooding in that case: Marina Bay, Marina 
 | Offset −0.3 m / +0.3 m | 10.6 / 18.1 |
 | No offset (geoid = MSL) | 5.6 |
 | 8-connected | 14.8 |
+| Negative-height cells counted as ground, not water | 14.2 |
 | No connectivity check | 36.3 |
 
 **2-D model.** Bathtub 1.57 km²; model 1.55 km² (98%); peak held constant 1.57 km²
-(100%). Halving the time step changes the area by 0.5%; averaging the DEM to 60 m / 90 m loses
-20% / 37% of it (narrow low channels are smoothed away), so the result depends on the 30 m terrain;
+(100%). Halving the time step changes the area by 0.5%; averaging the DEM to 60 m / 90 m changes
+it by −5% / +5% (bathtub on the same grids: 1.47 / 1.68 km²);
 Manning n from 0.02 to 0.06 gives 1.56 to 1.54 km².
+
+Most of the low ground in the sub-domain is Pasir Panjang Terminal, whose Phase 3–4 land was still being
+reclaimed during the DEM's 2011–2015 acquisition, so the run tests the method, not today's terminal. Areas here
+use nominal 30 m cells; multiply by 1.06 to compare with the national totals.
 
 ![2-D model against the bathtub](../outputs/figures/model_vs_bathtub.png){width=92%}
 
 # 4. Limitations
 
 1. GLO-30 is a radar surface model (2011–2015) with metre-level vertical error; buildings and
-   canopy raise apparent ground; radar noise and post-acquisition reclamation distort the coast.
+   canopy raise apparent ground; radar noise and post-acquisition reclamation distort the coast. 81 km² of the land polygons
+   is treated as water (reservoirs, but also newer reclamation) and can never flood here. 1.4 km² of it has negative,
+   uneven heights and is more likely low ground; counting it as ground gives 14.2 km² for the 2100 SSP5-8.5 case.
 2. The geoid-to-MSL offset comes from a global MDT that is least reliable near coasts.
 3. Defences, gates, pumps, drains, waves, rainfall and compound flooding are not modelled.
 4. 37 seasons of data constrain a 100-yr level only loosely; stationarity of the surge
@@ -146,4 +159,4 @@ Manning n from 0.02 to 0.06 gives 1.56 to 1.54 km².
 * Garner, G. G. et al. (2021). IPCC AR6 sea level projections. Zenodo, 10.5281/zenodo.6382554.
 * Hunter, N. M., Horritt, M. S., Bates, P. D., Wilson, M. D. & Werner, M. G. F. (2005). An adaptive time step solution for raster-based storage cell modelling of floodplain inundation. *Adv. Water Resour.* 28, 975–991.
 * Kulp, S. A. & Strauss, B. H. (2019). New elevation data triple estimates of global vulnerability to sea-level rise and coastal flooding. *Nat. Commun.* 10, 4844.
-* DTU Space. DTU22MDT mean dynamic topography. ftp.space.dtu.dk/pub/DTU22/MDT.
+* DTU Space. The DTU 2022 Mean Dynamic Topography models. DTU Data, 10.11583/DTU.26947894.

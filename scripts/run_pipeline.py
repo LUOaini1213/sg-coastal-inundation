@@ -4,7 +4,8 @@
     python scripts/run_pipeline.py --skip-model
 
 Writes small derived outputs to outputs/ and docs/data/ (both committed). Raw inputs stay in
-data_cache/ (git-ignored). Runtime on a laptop CPU: ~10 minutes, most of it the 2-D model.
+data_cache/ (git-ignored). The 2-D model takes about 90 CPU-minutes (seven
+worker processes); --skip-model leaves it out and finishes in minutes.
 """
 from __future__ import annotations
 
@@ -78,6 +79,8 @@ def stage_tide():
             "max_observed_time": str(good.loc[good["max"].idxmax(), "time"]),
         }
         if method == "linear":
+            # an ordinary day's highest level: land below it cannot be normal dry ground
+            res["daily_high_water_median_m"] = round(float(x_d.groupby(x_d.index.date).max().median()), 3)
             out = good[["max", "time", "coverage"]].copy()
             out["max"] = out["max"].round(4)
             out["coverage"] = out["coverage"].round(4)
@@ -154,6 +157,7 @@ def load_grids():
     sg_all = rasterize([(g, 1) for g in pa.geometry], out_shape=raw.shape, transform=tr, fill=0).astype(bool)
     sea, inland_zero = inundation.split_sea(raw, sg_all)
     plateau = inundation.flat_plateaus(raw, sg_all) & ~sea
+    below_zero = inundation.below_zero_ground(raw, inland_zero, plateau)
     inland_zero = inland_zero | plateau          # all inland water bodies
     # inland water is held at its regulated level: it neither floods nor conveys sea water
     z = np.where(inland_zero, np.inf, raw - delta)
@@ -162,7 +166,17 @@ def load_grids():
     sg = sg_all & ~inland_zero & ~sea
     island_idx = np.flatnonzero(pa["PLN_AREA_N"].isin(OFFSHORE).to_numpy())
     return dict(raw=raw, tr=tr, mdt=mdt, delta=delta, sea=sea, inland_zero=inland_zero, z=z, sg=sg,
-                pa=pa, pa_idx=pa_idx, island_idx=island_idx)
+                pa=pa, pa_idx=pa_idx, island_idx=island_idx, below_zero=below_zero)
+
+
+def water_in_polygons(G, area):
+    """Area inside the land polygons that the DEM shows as water and that therefore never floods."""
+    m = G["inland_zero"] & (G["pa_idx"] >= 0)
+    a = np.bincount(G["pa_idx"][m], weights=area[m], minlength=len(G["pa"])) / 1e6
+    top = np.argsort(-a)[:5]
+    return {"water_in_land_polygons_km2": round(float(a.sum()), 1),
+            "water_in_land_polygons_top5_km2": {G["pa"]["PLN_AREA_N"].iloc[i].title(): round(float(a[i]), 1)
+                                                for i in top}}
 
 
 def load_assets(G):
@@ -272,6 +286,11 @@ def stage_inundation(scen):
     fill8 = inundation.fill_level(G["z"], G["sea"], cap=4.5, eight=True)
     for r, sc in zip(sens, scen):
         r["eight_connected"] = round(float(area[(fill8 < sc["wl"]) & sg].sum() / 1e6), 3)
+    # negative-height cells that the baseline holds as water, counted as ground instead
+    bz = G["below_zero"] & (G["pa_idx"] >= 0)
+    fill_bz = inundation.fill_level(np.where(G["below_zero"], G["raw"] - G["delta"], G["z"]), G["sea"], cap=4.5)
+    for r, sc in zip(sens, scen):
+        r["below_zero_as_ground"] = round(float(area[(fill_bz < sc["wl"]) & (sg | bz)].sum() / 1e6), 3)
     pd.DataFrame(sens).to_csv(OUT / "sensitivity_area.csv", index=False)
 
     # simple plausibility check of the datum choice: share of land below 5 m above MSL
@@ -281,7 +300,8 @@ def stage_inundation(scen):
               for lab, dd in (("mdt", G["delta"]), ("no_shift", 0.0))}
     grid_meta = {"mdt": G["mdt"], "datum_offset_m": G["delta"], "sg_land_km2": round(sg_land_km2, 1),
                  "share_land_below_5m": below5, "cell_size_m": round(float(np.sqrt(area[600, 900])), 1),
-                 "grid_shape": list(G["raw"].shape), **meta}
+                 "grid_shape": list(G["raw"].shape), **water_in_polygons(G, area),
+                 "below_zero_ground_km2": round(float(area[bz].sum() / 1e6), 2), **meta}
     jdump(grid_meta, OUT / "grid_meta.json")
     return G, fill, area, ex_df, pa_df
 

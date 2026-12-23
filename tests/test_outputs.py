@@ -17,6 +17,21 @@ def test_readme_values_recompute_without_mismatch():
     assert len(v) > 50
 
 
+def test_report_md_is_rendered_from_current_outputs():
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import build_report
+    assert (ROOT / "report" / "report.md").read_text(encoding="utf8") == build_report.render_md()
+
+
+def test_web_scenarios_match_outputs():
+    w = json.loads((ROOT / "docs" / "data" / "scenarios.json").read_text())
+    ex = pd.read_csv(OUT / "exposure_scenarios.csv").set_index("id")
+    assert {s["id"] for s in w["scenarios"]} == set(ex.index)
+    for s in w["scenarios"]:
+        for k in ("wl", "area_km2", "buildings", "population", "road_km", "mrt_stations"):
+            assert s[k] == ex.loc[s["id"], k], (s["id"], k)
+
+
 def test_area_curve_monotone_and_connected_le_naive():
     ac = pd.read_csv(OUT / "area_curve.csv")
     assert (np.diff(ac["connected_km2"]) >= -1e-9).all()

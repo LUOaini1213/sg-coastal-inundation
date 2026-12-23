@@ -7,6 +7,7 @@
  "trend_n_years": 39,
  "trend_se_mm_per_yr": 0.46,
  "observed_rise_2005_2020_m": 0.047,
+ "daily_high_water_median_m": 1.012,
  "fits": {
   "linear": {
    "n_seasons": 37,

@@ -152,7 +152,8 @@ DATAGOV = {
 }
 
 
-MDT_URL = "https://ftp.space.dtu.dk/pub/DTU22/MDT/dtu22mdt.grd.gz"
+# DTU Data (figshare), doi 10.11583/DTU.26947894; same bytes as ftp.space.dtu.dk/pub/DTU22/MDT/dtu22mdt.grd.gz
+MDT_URL = "https://ndownloader.figshare.com/files/49049410"
 
 
 def fetch_mdt() -> Path:

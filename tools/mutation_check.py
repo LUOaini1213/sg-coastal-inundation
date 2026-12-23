@@ -34,6 +34,8 @@ MUTANTS = [
     (S + "eva.py", "times_h[cur[-1]] > run_h", "times_h[cur[-1]] > 2 * run_h", TE, "declustering run length"),
     (S + "eva.py", "m = g.rate * T", "m = T", TE, "GPD ignores exceedance rate"),
     (S + "inundation.py", "edge = edge[edge > 0]", "edge = edge[edge >= 0]", TS, "background label counted as sea"),
+    (S + "inundation.py", "inland & (dem < 0) & ~plateau", "inland & (dem <= 0) & ~plateau", TS,
+     "flattened water counted as below-zero ground"),
     (S + "inundation.py", "v = max(lvl, zf[j])", "v = zf[j]", TS, "fill level not minimax"),
     (S + "inundation.py", "wet = sea | (z < wl)", "wet = sea | (z <= wl)", TS, "non-strict flooding threshold"),
     (S + "inundation.py", "sea = outside | (edge_sea & land_poly & near_out)", "sea = edge_sea", TS,
@@ -55,6 +57,7 @@ MUTANTS = [
      "hf = np.maximum(eta[:, 1:], eta[:, :-1]) - np.minimum(z[:, 1:], z[:, :-1])", TI, "face flow depth uses min bed"),
     (S + "inertial.py", "(3.0 / 7.0)", "(3.0 / 5.0)", TI, "analytical solution exponent"),
     (S + "inertial.py", "alpha * dx / np.sqrt", "4 * alpha * dx / np.sqrt", TI, "time step violates CFL"),
+    ("scripts/run_model.py", "np.where(dry, z, 0.0)", "z", TI, "wall height averaged into coarse cells"),
     (S + "inertial.py", "0.5 * (1.0 - theta) * (q[:, :-2] + q[:, 2:])", "0.0 * (q[:, :-2] + q[:, 2:])", TI,
      "theta blending drops neighbour discharges"),
 ]

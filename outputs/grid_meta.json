@@ -16,6 +16,15 @@
   1188,
   1836
  ],
+ "water_in_land_polygons_km2": 81.2,
+ "water_in_land_polygons_top5_km2": {
+  "North-Eastern Islands": 24.5,
+  "Tuas": 15.0,
+  "Western Water Catchment": 9.2,
+  "Central Water Catchment": 7.6,
+  "Western Islands": 4.2
+ },
+ "below_zero_ground_km2": 1.42,
  "osm_buildings": 126346,
  "buildings_in_subzones": 126308,
  "road_km_in_sg": 10107.8,
