@@ -222,3 +222,11 @@ def test_flat_plateaus_detects_only_large_exactly_flat_patches():
     m = inundation.flat_plateaus(dem, within, min_cells=300)
     assert m[10, 10] and not m[32, 32] and not m[0, 0]
     assert not inundation.flat_plateaus(dem, np.zeros_like(within), min_cells=300).any()
+
+
+def test_below_zero_ground_is_negative_uneven_inland_only():
+    dem_ = np.array([[0.0, -1.2, -0.3], [2.0, -0.7, -4.0]])
+    inland = np.array([[True, True, True], [False, False, True]])
+    plateau = np.zeros_like(inland)
+    plateau[0, 2] = True
+    assert inundation.below_zero_ground(dem_, inland, plateau).tolist() == [[False, True, False], [False, False, True]]

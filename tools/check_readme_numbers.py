@@ -145,6 +145,7 @@ def values() -> dict:
         V[f"dhi_{k}"] = f(sens.loc[sid, "mdt+0.30"], 1)
         V[f"rlo_{k}"] = f(area_at(scen[sid]["wl_rl_lo"]), 1)
         V[f"rhi_{k}"] = f(area_at(scen[sid]["wl_rl_hi"]), 1)
+        V[f"bz_{k}"] = f(sens.loc[sid, "below_zero_as_ground"], 1)
         V[f"e8_{k}"] = f(sens.loc[sid, "eight_connected"], 1)
     h = "100_ssp585_2100"
     V["naive_ratio"] = f(sens.loc["rp" + h, "no_connectivity"] / ex.loc["rp" + h, "area_km2"], 1)
@@ -169,6 +170,7 @@ def values() -> dict:
     # ---- grid / datum
     V["water_km2"] = f(gm["water_in_land_polygons_km2"], 0)
     V["water_top"] = ", ".join(f"{k} {v:.0f}" for k, v in list(gm["water_in_land_polygons_top5_km2"].items())[:3])
+    V["bz_km2"] = f(gm["below_zero_ground_km2"], 1)
     V["cell_size_1"] = f(gm["cell_size_m"], 1)
     V["m_cell_factor"] = f((gm["cell_size_m"] / 30) ** 2, 2)
     V["mdt"] = f(gm["datum_offset_m"], 2)

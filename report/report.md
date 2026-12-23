@@ -85,7 +85,7 @@ under-count low ground, so the offset is directionally supported but not validat
 geoid; its difference from EGM2008 around Singapore is not corrected.
 
 **Connected inundation.** Water cells in GLO-30 are flattened to 0 m. Zero cells linked to the
-raster edge and outside the land polygons are open sea; zero cells inside the land polygons and
+raster edge and outside the land polygons are open sea; cells at or below 0 m inside the land polygons and
 exactly flat patches of ≥ 300 cells are regulated inland water (barrage reservoirs), which
 neither flood nor convey water. A priority flood gives each land cell the minimum still-water
 level at which it connects to the sea; a scenario floods all cells whose fill level is below
@@ -122,6 +122,7 @@ stations with an exit within ~60 m of flooding in that case: Marina Bay, Marina 
 | Offset −0.3 m / +0.3 m | 10.6 / 18.1 |
 | No offset (geoid = MSL) | 5.6 |
 | 8-connected | 14.8 |
+| Negative-height cells counted as ground, not water | 14.2 |
 | No connectivity check | 36.3 |
 
 **2-D model.** Bathtub 1.57 km²; model 1.55 km² (98%); peak held constant 1.57 km²
@@ -139,7 +140,8 @@ use nominal 30 m cells; multiply by 1.06 to compare with the national totals.
 
 1. GLO-30 is a radar surface model (2011–2015) with metre-level vertical error; buildings and
    canopy raise apparent ground; radar noise and post-acquisition reclamation distort the coast. 81 km² of the land polygons
-   is water in the DEM (reservoirs, but also newer reclamation) and can never flood here.
+   is treated as water (reservoirs, but also newer reclamation) and can never flood here. 1.4 km² of it has negative,
+   uneven heights and is more likely low ground; counting it as ground gives 14.2 km² for the 2100 SSP5-8.5 case.
 2. The geoid-to-MSL offset comes from a global MDT that is least reliable near coasts.
 3. Defences, gates, pumps, drains, waves, rainfall and compound flooding are not modelled.
 4. 37 seasons of data constrain a 100-yr level only loosely; stationarity of the surge

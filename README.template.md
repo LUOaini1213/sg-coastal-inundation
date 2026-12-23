@@ -10,7 +10,8 @@ exposure of buildings, roads, MRT stations and residents, published as an intera
 
 > **Not an official flood map.** Independent personal project by Wenjie Luo; not affiliated with,
 > reviewed or endorsed by PUB or any other agency, university or institute. It ignores coastal defences, drainage,
-> waves and rainfall, and runs on a global surface model with metre-level vertical error. Use
+> waves and rainfall, and runs on a global surface model with metre-level vertical error. Nothing here was
+> compared with an observed flood, and part of the mapped area already lies below an ordinary high tide. Use
 > it to understand the method and the sensitivities, not to judge any site.
 
 ![Flood map](outputs/figures/flood_map.png)
@@ -120,11 +121,15 @@ extremes; this study does not reproduce those.)
   against the XGM2019e geoid, not EGM2008; the difference between the two around Singapore is not
   corrected and adds to the uncertainty of the offset. Results are shown for ±0.3 m and for no offset.
 * **Sea vs inland water:** GLO-30 flattens water to 0 m. Zero cells connected to the raster edge
-  and outside the URA land polygons are open sea. Zero cells inside the land polygons
+  and outside the URA land polygons are open sea. Cells at or below zero inside the land polygons
   (Marina, Pandan and other barrage reservoirs, ponds) and any exactly flat patch ≥ 300 cells
   (other reservoirs, flattened to a single height) are inland water, held at their regulated
   level: they neither flood nor convey seawater. Without this rule Marina Reservoir counted as
-  open sea and flooded Kallang at present-day 10-yr levels.
+  open sea and flooded Kallang at present-day 10-yr levels. The rule also catches {{bz_km2}} km² of cells with
+  negative, uneven heights, the largest group on Pasir Panjang Terminal, which are more likely noisy low
+  ground than water. Counting them as ground raises the 2020 100-yr area from {{area_100_2020}} to {{bz_100_2020}} km² and the
+  2100 SSP5-8.5 area from {{area_100_ssp585_2100}} to {{bz_100_ssp585_2100}} km² (`below_zero_as_ground` in
+  [outputs/sensitivity_area.csv](outputs/sensitivity_area.csv)); the headline table leaves them out.
 * **Connectivity:** a land cell floods at still-water level *h* only if a path of cells all
   below *h* links it to the open sea (4-connected). Instead of one flood fill per scenario,
   a priority flood computes each cell's *fill level* (the minimax path height) once; then
@@ -153,8 +158,8 @@ level in sea cells, walls at inland water.
   begin with an artificial dam break. Cells count as flooded at ≥ 5 cm maximum depth. In every
   run the highest water level reached on land is at most {{m_overshoot}} m above the peak stage.
 * **What the site is:** most of the low ground here is Pasir Panjang Terminal, whose Phase 3–4 land was still being
-  reclaimed during the DEM's 2011–2015 acquisition (MPA's 2014 report gives reclamation as just
-  completed). The low heights and water patches there are probably unfinished ground, not today's terminal.
+  reclaimed during the DEM's 2011–2015 acquisition (MPA's 2014 report gives March 2015 as
+  the finish date). The low heights and water patches there are probably unfinished ground, not today's terminal.
 * **Areas in this section** use nominal 30 m cells (900 m²); the real cells are {{cell_size_1}} m, so multiply by
   {{m_cell_factor}} to compare with the headline table.
 
@@ -196,7 +201,7 @@ high tide, so the bathtub is only mildly conservative here — a site result, no
    metre-level vertical error in built-up and vegetated areas; buildings and canopy make ground
    look higher (flooding under-estimated), while radar noise on flat terminals and reclaimed
    land can make it look lower. Land reclaimed after acquisition (Tuas, Pulau Tekong polder) is
-   wrong or appears as water. In all, {{water_km2}} km² of the land polygons is water in the DEM and can never
+   wrong or appears as water. In all, {{water_km2}} km² of the land polygons is treated as water and can never
    flood here ({{water_top}} km²): reservoirs, but also
    newer reclamation and patches inside port terminals.
 2. **Datum:** the {{mdt}} m geoid-to-MSL offset comes from a global altimetry MDT that is

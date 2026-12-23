@@ -65,6 +65,12 @@ def split_sea(dem: np.ndarray, land_poly: np.ndarray, near_cells: int = 3):
     return sea, inland
 
 
+def below_zero_ground(dem: np.ndarray, inland: np.ndarray, plateau: np.ndarray) -> np.ndarray:
+    """Inland-water cells with a negative, uneven height: the ``dem <= 0`` rule of ``split_sea``
+    takes them for water, but flattened water is exactly 0, so they are more likely noisy low ground."""
+    return inland & (dem < 0) & ~plateau
+
+
 def flood_label(z: np.ndarray, sea: np.ndarray, wl: float, eight: bool = False) -> np.ndarray:
     """Land cells flooded at still-water level wl (connected-component version)."""
     wet = sea | (z < wl)

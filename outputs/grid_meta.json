@@ -24,6 +24,7 @@
   "Central Water Catchment": 7.6,
   "Western Islands": 4.2
  },
+ "below_zero_ground_km2": 1.42,
  "osm_buildings": 126346,
  "buildings_in_subzones": 126308,
  "road_km_in_sg": 10107.8,

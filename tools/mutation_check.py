@@ -34,6 +34,8 @@ MUTANTS = [
     (S + "eva.py", "times_h[cur[-1]] > run_h", "times_h[cur[-1]] > 2 * run_h", TE, "declustering run length"),
     (S + "eva.py", "m = g.rate * T", "m = T", TE, "GPD ignores exceedance rate"),
     (S + "inundation.py", "edge = edge[edge > 0]", "edge = edge[edge >= 0]", TS, "background label counted as sea"),
+    (S + "inundation.py", "inland & (dem < 0) & ~plateau", "inland & (dem <= 0) & ~plateau", TS,
+     "flattened water counted as below-zero ground"),
     (S + "inundation.py", "v = max(lvl, zf[j])", "v = zf[j]", TS, "fill level not minimax"),
     (S + "inundation.py", "wet = sea | (z < wl)", "wet = sea | (z <= wl)", TS, "non-strict flooding threshold"),
     (S + "inundation.py", "sea = outside | (edge_sea & land_poly & near_out)", "sea = edge_sea", TS,

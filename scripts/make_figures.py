@@ -119,7 +119,7 @@ def fig_maps():
     ax.imshow(land, extent=ext, cmap=matplotlib.colors.ListedColormap(["#ecebe7"]), interpolation="nearest")
     water = np.where(G["inland_zero"], 1.0, np.nan)
     ax.imshow(water, extent=ext, cmap=matplotlib.colors.ListedColormap([INLAND]), interpolation="nearest")
-    ax.plot([], [], "s", color=INLAND, ms=8, label="Inland water (reservoirs; held at regulated level)")
+    ax.plot([], [], "s", color=INLAND, ms=8, label="Treated as water (reservoirs, newer reclamation); never floods here")
     order = [("rp100_ssp585_2100", "#86b6ef"), ("rp100_ssp245_2100", "#3987e5"), ("rp100_2020", "#184f95")]
     for sid, col in order:
         m = (fill < sc[sid]["wl"]) & G["sg"]
@@ -135,7 +135,7 @@ def fig_maps():
     ax.set_ylim(1.16, 1.475)
     ax.set_aspect("equal")
     ax.grid(False)
-    ax.legend(frameon=True, fontsize=8, loc="lower left", facecolor="white", edgecolor=GRID)
+    ax.legend(frameon=False, fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.06), ncol=2)   # clear of the southern islands
     ax.set_title("Connected still-water flooding, 100-yr event (screening; not an official flood map)",
                  loc="left", fontsize=10.5)
     fig.savefig(FIG / "flood_map.png")
