@@ -6,8 +6,9 @@ is not the geoid: it sits above it by the mean dynamic topography (MDT). We conv
     z_msl = z_egm2008 - MDT
 
 with the MDT taken from DTU22MDT (Knudsen et al.) averaged over the ocean cells around
-Singapore. This shift is the single most influential assumption in the study, so results are
-also reported for MDT +/- 0.3 m and for MDT = 0 (no shift, a common but incorrect default).
+Singapore. This shift is one of the most influential assumptions in the study (DTU22MDT is defined
+against XGM2019e, not EGM2008; the difference is not corrected), so results are also
+reported for MDT +/- 0.3 m and for MDT = 0 (no shift, a common but incorrect default).
 """
 from __future__ import annotations
 

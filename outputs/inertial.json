@@ -58,22 +58,24 @@
    "mass_error_rel": 4.384702725895043e-14
   },
   "dx_60": {
-   "area_km2": 1.2312,
-   "volume_m3": 1785927.40131016,
+   "area_km2": 1.4652,
+   "volume_m3": 2253219.2248325218,
    "steps": 45528,
-   "seconds": 112.8,
-   "max_water_level": 2.687,
-   "mass_error_rel": 2.1455522579880335e-14
+   "seconds": 64.7,
+   "max_water_level": 2.662,
+   "mass_error_rel": 1.2240259474518662e-14
   },
   "dx_90": {
-   "area_km2": 0.972,
-   "volume_m3": 1395752.6254439454,
+   "area_km2": 1.62,
+   "volume_m3": 2471489.5515629086,
    "steps": 29162,
-   "seconds": 46.1,
+   "seconds": 21.4,
    "max_water_level": 2.661,
-   "mass_error_rel": 1.2875611570679502e-14
+   "mass_error_rel": 2.3820008176102928e-14
   }
  },
+ "bathtub_area_km2_dx_60": 1.465,
+ "bathtub_area_km2_dx_90": 1.677,
  "base_vs_bathtub_ratio": 0.984,
  "steady_vs_bathtub_ratio": 1.0,
  "cells_both": 1719,

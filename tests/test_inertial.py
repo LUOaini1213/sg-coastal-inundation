@@ -79,6 +79,27 @@ def test_coarsen():
     assert M.coarsen(a > 4, 2, "any")[0, 0] and not M.coarsen(a > 4, 2, "all")[0, 0]
 
 
+def test_coarse_grid_keeps_wall_height_out_of_neighbouring_ground():
+    """An inland-water cell (wall at 50 m) must not lift the low ground that shares its block."""
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    import run_model as rm
+    z = np.full((4, 6), 1.0)
+    inland = np.zeros_like(z, bool)
+    inland[0, 2] = True                          # one of four cells in block (0, 1)
+    inland[2:, 4:] = True                        # all of block (1, 2)
+    z[inland] = rm.WALL_M
+    sea = np.zeros_like(z, bool)
+    sea[:, :2] = True
+    z[sea] = -1.0
+    zc, seac, inlc, sgc = rm.coarse_grid(z, sea, inland, ~sea & ~inland, 2)
+    assert zc[0].tolist() == [-1.0, 1.0, 1.0]
+    assert zc[1].tolist() == [-1.0, 1.0, rm.WALL_M]
+    assert seac[:, 0].all() and inlc.sum() == 1 and inlc[1, 2]
+    assert sgc.tolist() == [[False, True, True], [False, True, False]]
+
+
 def test_first_step_flux_uses_higher_bed_for_flow_depth():
     """Water on a raised cell spilling onto a lower one: h_f = max(eta) - max(z) = 0.5 m."""
     dx, dt = 10.0, 0.05

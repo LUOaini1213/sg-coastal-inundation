@@ -7,7 +7,7 @@ docs/data/model_*.json. Experiments:
   steady      : stage held at the peak level for the whole run (bathtub assumption) - the model
                 should then approach the bathtub extent
   alpha_0.35  : half the time step (temporal convergence)
-  dx_60/dx_90 : 2x / 3x coarser grid (spatial convergence)
+  dx_60/dx_90 : 2x / 3x coarser grid (sensitivity to terrain averaging)
   n_0.02/0.06 : roughness sensitivity
 """
 from __future__ import annotations
@@ -28,6 +28,7 @@ HEADLINE = "rp100_ssp585_2100"
 BOX_CELLS = 180          # sub-domain size (cells); ~5.6 km at 30 m
 DEPTH_MIN = 0.05         # a cell counts as flooded if max depth >= 5 cm
 N_BASE = 0.035
+WALL_M = 50.0            # inland water bodies act as walls (held at regulated level)
 
 
 def choose_box(G, fill, wl):
@@ -42,6 +43,26 @@ def choose_box(G, fill, wl):
     r0 = int(np.clip(r - BOX_CELLS // 2, 0, fl.shape[0] - BOX_CELLS))
     c0 = int(np.clip(c - BOX_CELLS // 2, 0, fl.shape[1] - BOX_CELLS))
     return r0, c0
+
+
+def coarse_grid(z, sea, inland, sg, k):
+    """Sub-domain averaged to a k-times coarser grid: (z, sea, inland, sg).
+
+    Inland-water cells carry the artificial wall height WALL_M, so they are left out of the
+    average: a mean over them would lift the low ground next to a water body by up to tens of
+    metres and remove it from the flood. A block becomes a wall only if most of it is water."""
+    dry = ~inland
+    share = inertial.coarsen(dry.astype(float), k)
+    zc = inertial.coarsen(np.where(dry, z, 0.0), k) / np.where(share > 0, share, 1.0)
+    inlc = share < 0.5
+    seac = inertial.coarsen(sea.astype(float), k) > 0.5
+    sgc = inertial.coarsen(sg.astype(float), k) > 0.5
+    return np.where(inlc, WALL_M, zc), seac, inlc & ~seac, sgc & ~seac
+
+
+def bathtub_mask(z, fill, wl, sg):
+    """Bathtub extent on the same terms as the model: sea-connected and >= DEPTH_MIN deep."""
+    return (fill < wl) & (wl - z >= DEPTH_MIN) & sg
 
 
 def stage_fn(hours, wl):
@@ -85,7 +106,7 @@ def main(G, fill, scen, tide_res):
     r0, c0 = choose_box(G, fill, wl)
     sl = (slice(r0, r0 + BOX_CELLS), slice(c0, c0 + BOX_CELLS))
     z = G["z"][sl].copy()
-    z[~np.isfinite(z)] = 50.0      # inland water bodies act as walls (held at regulated level)
+    z[~np.isfinite(z)] = WALL_M
     sea = G["sea"][sl].copy()
     inland = G["inland_zero"][sl].copy()
     sg = G["sg"][sl].copy()
@@ -95,7 +116,7 @@ def main(G, fill, scen, tide_res):
     hyd_t = hyd["hour"].to_numpy(float)
     hyd_wl = hyd["wl_m"].to_numpy() + (wl - hyd["wl_m"].max())
     # bathtub reference inside the box: connected to the sea and at least DEPTH_MIN deep
-    bt = (fill[sl] < wl) & (wl - z >= DEPTH_MIN) & sg
+    bt = bathtub_mask(z, fill[sl], wl, sg)
     bath_km2 = float(bt.sum() * dx * dx / 1e6)
     res = {"scenario": HEADLINE, "wl": wl, "box_rows_cols": [r0, c0, BOX_CELLS],
            "box_lonlat": [round(tr.c + c0 * tr.a, 4), round(tr.f + (r0 + BOX_CELLS) * tr.e, 4),
@@ -105,11 +126,10 @@ def main(G, fill, scen, tide_res):
     fine = (z, sea, inland, sg, dx)
     coarse = {}
     for k in (2, 3):
-        zc = inertial.coarsen(z, k, "mean")
-        seac = inertial.coarsen(sea.astype(float), k, "mean") > 0.5
-        inlc = inertial.coarsen(inland.astype(float), k, "mean") > 0.5
-        sgc = inertial.coarsen(sg.astype(float), k, "mean") > 0.5
-        coarse[k] = (zc, seac, inlc & ~seac, sgc & ~seac, dx * k)
+        coarse[k] = (*coarse_grid(z, sea, inland, sg, k), dx * k)
+        zc, seac, _, sgc, dxc = coarse[k]
+        res[f"bathtub_area_km2_dx_{dxc:.0f}"] = round(float(
+            bathtub_mask(zc, inundation.fill_level(zc, seac), wl, sgc).sum() * dxc * dxc / 1e6), 3)
     common = dict(hyd_t=hyd_t, hyd_wl=hyd_wl)
     jobs = [("base", dict(grid=fine, n=N_BASE, **common)),
             ("steady", dict(grid=fine, n=N_BASE, steady=True, **common)),

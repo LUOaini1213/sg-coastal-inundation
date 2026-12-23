@@ -9,7 +9,7 @@ exposure of buildings, roads, MRT stations and residents, published as an intera
 **Technical report:** [report/report.pdf](report/report.pdf)
 
 > **Not an official flood map.** Independent personal project by Wenjie Luo; not affiliated with,
-> reviewed or endorsed by NUS, TMSI, PUB or any agency. It ignores coastal defences, drainage,
+> reviewed or endorsed by PUB or any other agency, university or institute. It ignores coastal defences, drainage,
 > waves and rainfall, and runs on a global surface model with metre-level vertical error. Use
 > it to understand the method and the sensitivities, not to judge any site.
 
@@ -34,15 +34,24 @@ What the numbers say, plainly:
 * **About half of the flooded area is on offshore islands and recent reclamation**, not on the
   populated mainland: for the 100-yr SSP5-8.5 2100 case {{island_share}} of the flooded area is in
   the three island planning areas, and the largest planning-area totals are {{top_pa}}.
-  Residents near flooded cells number in the low thousands, because Singapore's mainland
-  coast sits on raised reclamation platforms (the DSM also biases ground upward; see limitations).
+  Residents near flooded cells number in the low thousands; raised reclamation platforms
+  along the mainland coast probably explain part of that, and the DSM's upward bias another part.
+* **Part of the mapped area cannot be storm flooding of normal dry land.** {{area_dhw}} km² already lies below the
+  median daily high tide ({{dhw}} m): {{dhw_share_2020}} of the 2020 area and {{dhw_share_2100}} of the 2100 SSP5-8.5 area. The
+  gauge has also passed the 2020 10-year level ({{wl10_2020_3d}} m, {{area_10_2020}} km² on the map) on {{n_exceed}} occasions
+  ({{exceed_list}}). Cells this low are DEM error, ground still under
+  construction when the DEM was acquired, intertidal ground, or land behind defences. No result here was
+  compared with an observed flood.
 * **Hydraulic connectivity matters:** a naive "everything below the water level" bathtub gives
   {{naive_100_ssp585_2100}} km² for the same case, {{naive_ratio}}× the connected result.
-* **The vertical datum is the dominant uncertainty.** Shifting the DEM-to-MSL offset by ±0.3 m moves the
-  2100 SSP5-8.5 100-yr area from {{dlo_100_ssp585_2100}} to {{dhi_100_ssp585_2100}} km²; ignoring the
-  offset altogether (treating the EGM2008 geoid as mean sea level) gives {{d0_100_ssp585_2100}} km².
+* **Three vertical uncertainties are of similar size.** For the 2100 SSP5-8.5 100-yr area, the AR6 likely range
+  (in the table) spans {{area_100_ssp585_2100_lo}}–{{area_100_ssp585_2100_hi}} km², the 95 % interval of the 100-yr level (not in the table)
+  {{rlo_100_ssp585_2100}}–{{rhi_100_ssp585_2100}} km², and a ±0.3 m shift of the DEM-to-MSL offset {{dlo_100_ssp585_2100}}–{{dhi_100_ssp585_2100}} km². The ±0.3 m is an
+  assumed step, not an estimated error. Ignoring the offset altogether (treating the EGM2008 geoid as
+  mean sea level) gives {{d0_100_ssp585_2100}} km².
 * **Event duration matters little at the modelled site:** in the 2-D sub-domain a realistic
-  72-hour storm-tide hydrograph floods {{m_ratio}} of the bathtub extent (see §4).
+  72-hour storm-tide hydrograph floods {{m_ratio}} of the bathtub extent. The site is mostly a container terminal,
+  part of it still being reclaimed when the DEM was acquired, so this tests the method, not the place (see §4).
 
 ## Method
 
@@ -107,8 +116,9 @@ extremes; this study does not reproduce those.)
   from DTU22MDT around Singapore is {{mdt}} m, so z_MSL = z_EGM2008 − {{mdt}} m. As a plausibility
   check, with the offset {{below5_mdt}} of Singapore's land is < 5 m above MSL, vs {{below5_raw}} without
   it; the government figure is "around 30 %" (NCCS), and a surface model should under-count low
-  ground, so the offset moves the DEM in the right direction. This is still the most uncertain
-  input; results are shown for ±0.3 m and for no offset.
+  ground, so the offset moves the DEM in the right direction. DTU22MDT is defined
+  against the XGM2019e geoid, not EGM2008; the difference between the two around Singapore is not
+  corrected and adds to the uncertainty of the offset. Results are shown for ±0.3 m and for no offset.
 * **Sea vs inland water:** GLO-30 flattens water to 0 m. Zero cells connected to the raster edge
   and outside the URA land polygons are open sea. Zero cells inside the land polygons
   (Marina, Pandan and other barrage reservoirs, ponds) and any exactly flat patch ≥ 300 cells
@@ -142,6 +152,11 @@ level in sea cells, walls at inland water.
   Cold start: land connected to the sea below the initial stage starts wet, so the run does not
   begin with an artificial dam break. Cells count as flooded at ≥ 5 cm maximum depth. In every
   run the highest water level reached on land is at most {{m_overshoot}} m above the peak stage.
+* **What the site is:** most of the low ground here is Pasir Panjang Terminal, whose Phase 3–4 land was still being
+  reclaimed during the DEM's 2011–2015 acquisition (MPA's 2014 report gives reclamation as just
+  completed). The low heights and water patches there are probably unfinished ground, not today's terminal.
+* **Areas in this section** use nominal 30 m cells (900 m²); the real cells are {{cell_size_1}} m, so multiply by
+  {{m_cell_factor}} to compare with the headline table.
 
 | Run | Flooded (km²) |
 |---|---|
@@ -156,12 +171,11 @@ The model floods {{m_ratio}} of the bathtub area; holding the peak level constan
 {{m_steady_ratio}}, i.e. the model reproduces the bathtub when the bathtub's own assumption is imposed,
 and the {{m_reduction}} gap is the effect of finite event duration. Halving the time step changes the
 area by {{m_alpha_diff}} (time-step converged) and Manning n from 0.02 to 0.06 by less than 3 %.
-The grid is the sensitive choice: re-running on the DEM averaged to 60 m / 90 m loses
-{{m_dx60_diff}} / {{m_dx90_diff}} of the flooded area, because averaging raises narrow low channels and
-shifts the coastline. So the 30 m result is not grid-converged in the usual sense — coarser
-grids change the terrain itself and are not a substitute. Conclusion for this site: the low
-ground is close to the shore and fills within one high tide, so the bathtub is only mildly
-conservative here — a site result, not a general one.
+Re-running on the DEM averaged to 60 m / 90 m changes the flooded area by {{m_dx60_diff}} / {{m_dx90_diff}}; the
+bathtub on the same coarse grids gives {{m_bath_60}} / {{m_bath_90}} km², so the model still floods {{m_ratio_60}} / {{m_ratio_90}}
+of it. Coarsening changes the terrain itself, so this is a sensitivity, not proof of grid
+convergence. Conclusion for this DEM: the low ground is close to the shore and fills within one
+high tide, so the bathtub is only mildly conservative here — a site result, not a general one.
 
 ![Model vs bathtub](outputs/figures/model_vs_bathtub.png)
 
@@ -182,8 +196,9 @@ conservative here — a site result, not a general one.
    metre-level vertical error in built-up and vegetated areas; buildings and canopy make ground
    look higher (flooding under-estimated), while radar noise on flat terminals and reclaimed
    land can make it look lower. Land reclaimed after acquisition (Tuas, Pulau Tekong polder) is
-   wrong or appears as water. The "exactly flat patch = water body" rule can also catch edited
-   land surfaces (some appear inside port terminals); those cells are excluded, not flooded.
+   wrong or appears as water. In all, {{water_km2}} km² of the land polygons is water in the DEM and can never
+   flood here ({{water_top}} km²): reservoirs, but also
+   newer reclamation and patches inside port terminals.
 2. **Datum:** the {{mdt}} m geoid-to-MSL offset comes from a global altimetry MDT that is
    least reliable at the coast; ±0.3 m changes the headline area by tens of percent.
 3. **Not modelled:** sea walls, revetments, tidal gates, pumps and drains; waves and wave
@@ -199,10 +214,12 @@ conservative here — a site result, not a general one.
 
 ```bash
 pip install -r requirements.txt
-python scripts/run_pipeline.py        # downloads ~350 MB into data_cache/ (git-ignored), ~40 min CPU
+python scripts/run_pipeline.py        # downloads ~350 MB into data_cache/ (git-ignored); the 2-D model needs ~90 CPU-minutes
 python scripts/make_figures.py
 python tools/check_readme_numbers.py --write
 ```
+
+The OSM extracts used here date from 2026-11-06; a fresh download will move the building and road counts a little.
 
 Checks (all run in CI on committed outputs, no downloads):
 
@@ -219,7 +236,7 @@ python tools/mutation_check.py         # planted bugs must each fail a test
 | Hourly sea level, Tanjong Pagar (UHSLC 699) | University of Hawaii Sea Level Center, research-quality data | Freely available; cite Caldwell, Merrifield & Thompson (2015), NOAA NCEI accession 0019568 |
 | AR6 regional sea-level projections | Garner et al. (2021), Zenodo 10.5281/zenodo.6382554; Fox-Kemper et al. (2021) | CC BY 4.0 |
 | Copernicus GLO-30 DEM | ESA / Copernicus, via AWS Open Data (`copernicus-dem-30m`) | Free use incl. redistribution of derived products with attribution: © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the EU and ESA |
-| DTU22MDT mean dynamic topography | DTU Space, ftp.space.dtu.dk/pub/DTU22/MDT | Open download; cite Knudsen et al. (DTU22MDT) |
+| DTU22MDT mean dynamic topography | DTU Space, [doi:10.11583/DTU.26947894](https://doi.org/10.11583/DTU.26947894) | CC BY 4.0; cite Knudsen et al. (2021) |
 | Planning areas, subzones (MP2019, no sea) | URA via data.gov.sg | Singapore Open Data Licence v1.0 |
 | Resident population by subzone (Census 2020) | SingStat via data.gov.sg | Singapore Open Data Licence v1.0 |
 | MRT station exits | LTA via data.gov.sg | Singapore Open Data Licence v1.0 |

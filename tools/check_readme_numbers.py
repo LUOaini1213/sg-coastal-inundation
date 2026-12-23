@@ -143,6 +143,8 @@ def values() -> dict:
         V[f"d0_{k}"] = f(sens.loc[sid, "naive_datum"], 1)
         V[f"dlo_{k}"] = f(sens.loc[sid, "mdt-0.30"], 1)
         V[f"dhi_{k}"] = f(sens.loc[sid, "mdt+0.30"], 1)
+        V[f"rlo_{k}"] = f(area_at(scen[sid]["wl_rl_lo"]), 1)
+        V[f"rhi_{k}"] = f(area_at(scen[sid]["wl_rl_hi"]), 1)
         V[f"e8_{k}"] = f(sens.loc[sid, "eight_connected"], 1)
     h = "100_ssp585_2100"
     V["naive_ratio"] = f(sens.loc["rp" + h, "no_connectivity"] / ex.loc["rp" + h, "area_km2"], 1)
@@ -152,7 +154,23 @@ def values() -> dict:
     isl_share = 1 - ex.loc["rp" + h, "area_km2_mainland"] / ex.loc["rp" + h, "area_km2"]
     V["island_share"] = pct(isl_share)
 
+    # ---- plausibility: ordinary high tide, and events the gauge has already recorded
+    dhw = t["daily_high_water_median_m"]
+    V["dhw"], V["area_dhw"] = f(dhw, 2), f(area_at(dhw), 1)
+    V["dhw_share_2020"] = pct(area_at(dhw) / ex.loc["rp100_2020", "area_km2"])
+    V["dhw_share_2100"] = pct(area_at(dhw) / ex.loc["rp" + h, "area_km2"])
+    when = pd.to_datetime(sm["time"])
+    raw = sm["max"] + t["trend_mm_per_yr"] / 1000 * (when.dt.year + (when.dt.dayofyear - 0.5) / 365.25 - 2005)
+    hit = raw > scen["rp10_2020"]["wl"]          # season maxima with the trend put back = as recorded
+    V["wl10_2020_3d"] = f(scen["rp10_2020"]["wl"], 3)
+    V["n_exceed"] = {2: "two"}.get(int(hit.sum()), str(int(hit.sum())))
+    V["exceed_list"] = ", ".join(f"{v:.2f} m on {d:%Y-%m-%d}" for v, d in zip(raw[hit], when[hit]))
+
     # ---- grid / datum
+    V["water_km2"] = f(gm["water_in_land_polygons_km2"], 0)
+    V["water_top"] = ", ".join(f"{k} {v:.0f}" for k, v in list(gm["water_in_land_polygons_top5_km2"].items())[:3])
+    V["cell_size_1"] = f(gm["cell_size_m"], 1)
+    V["m_cell_factor"] = f((gm["cell_size_m"] / 30) ** 2, 2)
     V["mdt"] = f(gm["datum_offset_m"], 2)
     V["below5_mdt"] = pct(gm["share_land_below_5m"]["mdt"])
     V["below5_raw"] = pct(gm["share_land_below_5m"]["no_shift"])
@@ -175,8 +193,10 @@ def values() -> dict:
     V["m_steady_ratio"] = pct(mo["steady_vs_bathtub_ratio"])
     V["m_reduction"] = pct(1 - mo["base_vs_bathtub_ratio"])
     V["m_alpha_diff"] = pct(abs(runs["alpha_0.35"]["area_km2"] / runs["base"]["area_km2"] - 1), 1)
-    V["m_dx90_diff"] = pct(abs(runs["dx_90"]["area_km2"] / runs["base"]["area_km2"] - 1), 0)
-    V["m_dx60_diff"] = pct(abs(runs["dx_60"]["area_km2"] / runs["base"]["area_km2"] - 1), 0)
+    for d in ("60", "90"):
+        a, bt = runs[f"dx_{d}"]["area_km2"], mo[f"bathtub_area_km2_dx_{d}"]
+        V[f"m_dx{d}_diff"] = f"{100 * (a / runs['base']['area_km2'] - 1):+.0f}%".replace("-", "−")
+        V[f"m_bath_{d}"], V[f"m_ratio_{d}"] = f(bt, 2), pct(a / bt)
     for k in ("n_0.02", "n_0.06"):
         if abs(runs[k]["area_km2"] / runs["base"]["area_km2"] - 1) >= 0.03:
             raise Mismatch(f"README says roughness changes area < 3 %, {k} does not")
